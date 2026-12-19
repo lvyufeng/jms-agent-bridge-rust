@@ -1,0 +1,23 @@
+name: Offline Rust validation
+on:
+  push:
+    branches: [ci/auth-limit]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo test --locked --lib transport::ssh
+      - run: cargo build --locked --release --bin jms-bridge
+      - run: cd target/release && sha256sum jms-bridge > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jms-bridge-linux
+          path: |
+            target/release/jms-bridge
+            target/release/SHA256SUMS
+
